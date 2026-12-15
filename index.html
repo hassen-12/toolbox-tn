@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ToolBox TN - أدوات مجانية وسهلة للحساب والإنتاجية">
+    <meta name="description" content="ToolBox TN - أدوات مجانية للحساب والدراسة والحياة اليومية">
     <title>ToolBox TN - أدواتك المجانية</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -23,27 +23,62 @@
 
     <section class="tools">
 
+        <!-- حاسبة النسبة -->
         <div class="tool-card">
             <h3>🧮 حساب النسبة المئوية</h3>
             <input type="number" id="number" placeholder="العدد">
             <input type="number" id="percent" placeholder="النسبة %">
             <button onclick="calculatePercent()">احسب</button>
-            <p id="percentResult"></p>
+            <p id="percentResult" aria-live="polite"></p>
         </div>
 
+        <!-- حساب المعدل -->
         <div class="tool-card">
             <h3>🎓 حساب المعدّل</h3>
             <input type="number" id="grade1" placeholder="العدد الأول">
             <input type="number" id="grade2" placeholder="العدد الثاني">
             <input type="number" id="grade3" placeholder="العدد الثالث">
             <button onclick="calculateAverage()">احسب المعدّل</button>
-            <p id="averageResult"></p>
+            <p id="averageResult" aria-live="polite"></p>
         </div>
 
+        <!-- مولد كلمات السر -->
         <div class="tool-card">
             <h3>🔐 مولّد كلمات السر</h3>
             <button onclick="generatePassword()">ولّد كلمة سر</button>
-            <p id="passwordResult"></p>
+            <p id="passwordResult" aria-live="polite"></p>
+        </div>
+
+        <!-- حاسبة العمر -->
+        <div class="tool-card">
+            <h3>🎂 حاسبة العمر</h3>
+            <label for="birthDate">تاريخ ميلادك:</label>
+            <input type="date" id="birthDate">
+            <button onclick="calculateAge()">احسب عمري</button>
+            <p id="ageResult" aria-live="polite"></p>
+        </div>
+
+        <!-- محول العملات -->
+        <div class="tool-card">
+            <h3>💱 محوّل العملات</h3>
+            <input type="number" id="amount" min="0" step="any" placeholder="المبلغ">
+            <label for="fromCurrency">من:</label>
+            <select id="fromCurrency">
+                <option value="TND">دينار تونسي TND</option>
+                <option value="EUR">يورو EUR</option>
+                <option value="USD">دولار USD</option>
+            </select>
+
+            <label for="toCurrency">إلى:</label>
+            <select id="toCurrency">
+                <option value="EUR">يورو EUR</option>
+                <option value="TND">دينار تونسي TND</option>
+                <option value="USD">دولار USD</option>
+            </select>
+
+            <button onclick="convertCurrency()">حوّل</button>
+            <p id="currencyResult" aria-live="polite"></p>
+            <small>الأسعار تقريبية وثابتة داخل الكود وليست أسعار صرف مباشرة.</small>
         </div>
 
     </section>
@@ -56,3 +91,4 @@
 <script src="script.js"></script>
 </body>
 </html>
+

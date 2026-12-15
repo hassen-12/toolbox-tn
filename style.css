@@ -8,14 +8,14 @@ body {
     font-family: Arial, sans-serif;
     background: #f4f6fb;
     color: #222;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
 header {
-    background: #3457d5;
+    background: linear-gradient(135deg, #3457d5, #6c83ed);
     color: white;
     text-align: center;
-    padding: 35px 15px;
+    padding: 40px 15px;
 }
 
 header h1 {
@@ -28,11 +28,16 @@ header h1 {
     padding: 35px 15px;
 }
 
-.tools { 
+.welcome h2 {
+    color: #3457d5;
+    margin-bottom: 8px;
+}
+
+.tools {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 20px;
-    max-width: 1000px;
+    max-width: 1100px;
     margin: auto;
     padding: 20px;
 }
@@ -42,6 +47,11 @@ header h1 {
     padding: 25px;
     border-radius: 15px;
     box-shadow: 0 4px 15px #00000010;
+    transition: transform 0.2s;
+}
+
+.tool-card:hover {
+    transform: translateY(-4px);
 }
 
 .tool-card h3 {
@@ -49,13 +59,20 @@ header h1 {
     color: #3457d5;
 }
 
-input {
+input, select {
     width: 100%;
     padding: 12px;
     margin: 7px 0;
     border: 1px solid #ddd;
-      border-radius: 8px;
+    border-radius: 8px;
     font-size: 16px;
+    background: white;
+}
+
+label {
+    display: block;
+    margin-top: 8px;
+    font-weight: bold;
 }
 
 button {
@@ -78,6 +95,13 @@ button:hover {
     margin-top: 12px;
     font-weight: bold;
     overflow-wrap: anywhere;
+    color: #233da5;
+}
+
+.tool-card small {
+    display: block;
+    margin-top: 10px;
+    color: #777;
 }
 
 footer {
@@ -85,4 +109,14 @@ footer {
     padding: 25px;
     margin-top: 30px;
     color: #666;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 26px;
+    }
+
+    .tools {
+        padding: 15px;
+    }
 }
