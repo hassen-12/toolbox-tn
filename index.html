@@ -510,6 +510,7 @@ const examRules = {
 
 // إعدادات الفروض حسب المستوى والمادة
 
+
 function getRule(name) {
   const lvl = level.value;
 
@@ -523,19 +524,15 @@ function getRule(name) {
       "التاريخ",
       "الجغرافيا",
       "التربية المدنية",
-      "التفكير الإسلامي"
+      "التفكير الإسلامي",
+      "الإنجليزية"
     ].includes(name)
   ) return "oral";
 
-  if (name === "الإنجليزية") return "oral";
-
   if (
-    [
-      "الفيزياء",
-      "التكنولوجيا",
-      "الخوارزميات والبرمجة",
-      "أنظمة وتكنولوجيات الإعلامية"
-    ].includes(name)
+    ["الفيزياء", "التكنولوجيا",
+     "الخوارزميات والبرمجة",
+     "أنظمة وتكنولوجيات الإعلامية"].includes(name)
   ) return "practical";
 
   return "normal";
