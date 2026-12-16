@@ -485,275 +485,272 @@
   };
 
   
-  const level = document.getElementById("schoolLevel");
-  const stream = document.getElementById("schoolStream");
-  const subjects = document.getElementById("schoolSubjects");
-  const result = document.getElementById("schoolResult");
+ 
+const level = document.getElementById("schoolLevel");
+const stream = document.getElementById("schoolStream");
+const subjects = document.getElementById("schoolSubjects");
+const result = document.getElementById("schoolResult");
 
-  // تحديد نظام الفروض حسب المادة
-  function getRule(name) {
-    if (name === "الفلسفة") return "single";
-
-    if (name === "الإنجليزية") return "oral";
-
-    if (
-      name === "الفيزياء" ||
-      name === "التكنولوجيا" ||
-      name === "الخوارزميات والبرمجة" ||
-      name === "أنظمة وتكنولوجيات الإعلامية"
-    ) return "practical";
-
-    return "normal";
+const examRules = {
+  oral: {
+    label: "شفاهي + مراقبة + تأليفي",
+    fields: ["شفاهي", "مراقبة", "تأليفي"]
+  },
+  practical: {
+    label: "تطبيقي + مراقبة + تأليفي",
+    fields: ["تطبيقي", "مراقبة", "تأليفي"]
+  },
+  normal: {
+    label: "مراقبة + تأليفي",
+    fields: ["مراقبة", "تأليفي"]
+  },
+  single: {
+    label: "فرض واحد",
+    fields: ["الفرض"]
   }
+};
 
-  function makeInput(label, id, subjectName) {
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = "0";
-    input.max = "20";
-    input.step = "any";
-    input.placeholder = label;
-    input.id = id;
-    input.className = "grade-input";
-    input.setAttribute("aria-label", label + " - " + subjectName);
-    return input;
-  }
+// إعدادات الفروض حسب المستوى والمادة
+function getRule(name) {
+  const lvl = level.value;
 
-  function updateStreams() {
-    stream.innerHTML = "";
+  if (name === "الفلسفة") return "single";
 
-    Object.keys(data[level.value]).forEach(name => {
-      const option = document.createElement("option");
-      option.value = name;
-      option.textContent = name;
-      stream.appendChild(option);
-    });
+  if (
+    lvl === "2" &&
+    ["العربية", "الفرنسية", "التاريخ", "الجغرافيا"].includes(name)
+  ) return "oral";
 
-    updateSubjects();
-  }
+  if (name === "الإنجليزية") return "oral";
 
-  function updateSubjects() {
-    subjects.innerHTML = "";
+  if (
+    ["الفيزياء", "التكنولوجيا",
+     "الخوارزميات والبرمجة",
+     "أنظمة وتكنولوجيات الإعلامية"].includes(name)
+  ) return "practical";
 
-    const list = data[level.value][stream.value] || [];
+  return "normal";
+}
 
-    list.forEach((subject, index) => {
-      const name = subject[0];
-      const rule = getRule(name);
+function makeInput(label, id, subjectName) {
+  const input = document.createElement("input");
 
-      const tr = document.createElement("tr");
+  input.type = "number";
+  input.min = "0";
+  input.max = "20";
+  input.step = "0.01";
+  input.placeholder = label;
+  input.id = id;
+  input.className = "grade-input";
+  input.setAttribute("aria-label", label + " - " + subjectName);
 
-      const nameCell = document.createElement("td");
-      nameCell.textContent = name;
+  return input;
+}
 
-      const typeCell = document.createElement("td");
+function updateStreams() {
+  stream.innerHTML = "";
 
-      const typeNames = {
-        single: "فرض واحد",
-        normal: "مراقبة + تأليفي",
-        oral: "شفاهي + مراقبة + تأليفي",
-        practical: "تطبيقي + مراقبة + تأليفي"
-      };
+  const streams = Object.keys(data[level.value] || {});
 
-      typeCell.textContent = typeNames[rule];
+  streams.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    stream.appendChild(option);
+  });
 
-      const gradesCell = document.createElement("td");
+  updateSubjects();
+}
 
-      if (rule === "single") {
-        gradesCell.appendChild(
-          makeInput("الفرض", "grade_" + index, name)
-        );
-      } else {
-        if (rule === "oral") {
-          gradesCell.appendChild(
-            makeInput("Oral", "oral_" + index, name)
-          );
-        }
+function updateSubjects() {
+  subjects.innerHTML = "";
 
-        if (rule === "practical") {
-          gradesCell.appendChild(
-            makeInput("TP", "tp_" + index, name)
-          );
-        }
+  const list = data[level.value]?.[stream.value] || [];
 
-        gradesCell.appendChild(
-          makeInput("DC1", "dc1_" + index, name)
-        );
+  list.forEach((subject, index) => {
+    const name = subject[0];
+    const rule = getRule(name);
+    const config = examRules[rule];
 
-        gradesCell.appendChild(
-          makeInput("DC2 (اختياري)", "dc2_" + index, name)
-        );
+    const tr = document.createElement("tr");
 
-        gradesCell.appendChild(
-          makeInput("DS", "ds_" + index, name)
-        );
-      }
+    const nameCell = document.createElement("td");
+    nameCell.textContent = name;
 
-      const coefficientCell = document.createElement("td");
-      coefficientCell.textContent = subject[1];
+    const typeCell = document.createElement("td");
+    typeCell.textContent = config.label;
 
-      tr.append(
-        nameCell,
-        typeCell,
-        gradesCell,
-        coefficientCell
+    const gradesCell = document.createElement("td");
+    gradesCell.className = "grades-cell";
+
+    config.fields.forEach((field, fieldIndex) => {
+      const input = makeInput(
+        field,
+        `grade_${index}_${fieldIndex}`,
+        name
       );
 
-      subjects.appendChild(tr);
+      input.dataset.subject = name;
+      input.dataset.field = field;
+      gradesCell.appendChild(input);
     });
 
-    result.textContent = "معدّلك يظهر هنا";
+    // خانة مراقبة ثانية اختيارية للمواد العادية
+    if (rule === "normal") {
+      gradesCell.appendChild(
+        makeInput("مراقبة 2 (اختياري)", `grade_${index}_extra`, name)
+      );
+    }
+
+    const coefficientCell = document.createElement("td");
+    coefficientCell.textContent = subject[1];
+
+    tr.append(nameCell, typeCell, gradesCell, coefficientCell);
+    subjects.appendChild(tr);
+  });
+
+  result.textContent = "أدخل أعدادك ثم اضغط احسب المعدّل.";
+}
+
+function getGrade(id) {
+  const input = document.getElementById(id);
+  return input ? input.value.trim() : "";
+}
+
+function validateGrade(value, subject) {
+  if (value === "") return true;
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number) || number < 0 || number > 20) {
+    result.textContent = `راجع أعداد مادة ${subject}: العدد يجب أن يكون بين 0 و20.`;
+    return false;
   }
 
-  function getValue(id) {
-    const input = document.getElementById(id);
-    return input ? input.value.trim() : "";
-  }
+  return true;
+}
 
-  function calculateAverage() {
-    const list = data[level.value][stream.value];
+function calculateAverage() {
+  const list = data[level.value]?.[stream.value] || [];
 
-    let total = 0;
-    let totalCoefficient = 0;
+  let total = 0;
+  let totalCoefficient = 0;
 
-    for (let i = 0; i < list.length; i++) {
-      const name = list[i][0];
-      const coefficient = Number(list[i][1]);
-      const rule = getRule(name);
+  for (let i = 0; i < list.length; i++) {
+    const [name, coefficient] = list[i];
+    const rule = getRule(name);
 
-      let average;
+    let average = 0;
 
-      if (rule === "single") {
-        const grade = getValue("grade_" + i);
+    const fields = examRules[rule].fields;
+    const values = fields.map((field, j) =>
+      getGrade(`grade_${i}_${j}`)
+    );
 
-        if (grade === "") continue;
+    const extra = rule === "normal"
+      ? getGrade(`grade_${i}_extra`)
+      : "";
 
-        average = Number(grade);
+    if (values.every(v => v === "") && extra === "") continue;
 
-      } else {
-        const dc1 = getValue("dc1_" + i);
-        const dc2 = getValue("dc2_" + i);
-        const ds = getValue("ds_" + i);
+    for (const value of [...values, extra]) {
+      if (!validateGrade(value, name)) return;
+    }
 
-        if (dc1 === "" && dc2 === "" && ds === "") {
-          if (rule === "oral" && getValue("oral_" + i) !== "") {
-            result.textContent = "كمّل أعداد مادة " + name;
-            return;
-          }
-          if (rule === "practical" && getValue("tp_" + i) !== "") {
-            result.textContent = "كمّل أعداد مادة " + name;
-            return;
-          }
-          continue;
-        }
+    if (rule === "single") {
+      if (values[0] === "") {
+        result.textContent = `أدخل عدد الفرض في ${name}.`;
+        return;
+      }
 
-        if (ds === "" || (dc1 === "" && dc2 === "")) {
-          result.textContent = "كمّل أعداد مادة " + name;
-          return;
-        }
+      average = Number(values[0]);
+    } else {
+      if (values.some(v => v === "")) {
+        result.textContent = `كمّل جميع الأعداد المطلوبة في ${name}.`;
+        return;
+      }
 
-        const controls = [dc1, dc2]
-          .filter(v => v !== "")
-          .map(Number);
+      const numbers = values.map(Number);
+
+      if (rule === "normal") {
+        const controls = [numbers[0]];
+
+        if (extra !== "") controls.push(Number(extra));
 
         const controlAverage =
           controls.reduce((a, b) => a + b, 0) / controls.length;
 
-        const synth = Number(ds);
+        const synthesis = numbers[1];
 
-        let extra = 0;
+        average = (controlAverage + 2 * synthesis) / 3;
+      } else {
+        const practicalOrOral = numbers[0];
+        const control = numbers[1];
+        const synthesis = numbers[2];
 
-        if (rule === "oral") {
-          const oral = getValue("oral_" + i);
-
-          if (oral === "") {
-            result.textContent = "أدخل عدد الشفاهي في " + name;
-            return;
-          }
-
-          extra = Number(oral);
-        }
-
-        if (rule === "practical") {
-          const tp = getValue("tp_" + i);
-
-          if (tp === "") {
-            result.textContent = "أدخل عدد التطبيقي في " + name;
-            return;
-          }
-
-          extra = Number(tp);
-        }
-
-        const values = [...controls, synth];
-
-        if (rule === "oral" || rule === "practical") {
-          values.push(extra);
-          average = (controlAverage + extra + 2 * synth) / 4;
-        } else {
-          average = (controlAverage + 2 * synth) / 3;
-        }
-
-        if (values.some(n => !Number.isFinite(n) || n < 0 || n > 20)) {
-          result.textContent = "الأعداد لازم تكون بين 0 و20 في " + name;
-          return;
-        }
+        average = (
+          practicalOrOral +
+          control +
+          2 * synthesis
+        ) / 4;
       }
-
-      if (!Number.isFinite(average) || average < 0 || average > 20) {
-        result.textContent = "راجع أعداد مادة " + name;
-        return;
-      }
-
-      total += average * coefficient;
-      totalCoefficient += coefficient;
     }
 
-    if (totalCoefficient === 0) {
-      result.textContent = "أدخل أعداد مادة واحدة على الأقل.";
-      return;
-    }
-
-    result.textContent =
-      "معدّلك: " + (total / totalCoefficient).toFixed(2) + " / 20";
+    total += average * Number(coefficient);
+    totalCoefficient += Number(coefficient);
   }
 
-  document.getElementById("schoolCalculate")
-    .addEventListener("click", calculateAverage);
+  if (totalCoefficient === 0) {
+    result.textContent = "أدخل أعداد مادة واحدة على الأقل.";
+    return;
+  }
 
-  document.getElementById("schoolAnnual")
-    .addEventListener("click", function () {
-      const t1 = getValue("schoolT1");
-      const t2 = getValue("schoolT2");
-      const t3 = getValue("schoolT3");
+  const finalAverage = total / totalCoefficient;
 
-      const output = document.getElementById("schoolAnnualResult");
+  result.innerHTML = `
+    <div class="average-result">
+      <span>معدّلك العام</span>
+      <strong>${finalAverage.toFixed(2)} / 20</strong>
+      <p>${finalAverage >= 10 ? "عمل ممتاز، واصل!" : "واصل العمل لتحسين معدّلك!"}</p>
+    </div>
+  `;
+}
 
-      if (t1 === "" || t2 === "" || t3 === "") {
-        output.textContent = "أدخل معدلات الثلاث ثلاثيات.";
-        return;
-      }
+function calculateAnnual() {
+  const t1 = getGrade("schoolT1");
+  const t2 = getGrade("schoolT2");
+  const t3 = getGrade("schoolT3");
 
-      const values = [t1, t2, t3].map(Number);
+  const output = document.getElementById("schoolAnnualResult");
 
-      if (values.some(n => !Number.isFinite(n) || n < 0 || n > 20)) {
-        output.textContent = "الأعداد يجب أن تكون بين 0 و20.";
-        return;
-      }
+  if ([t1, t2, t3].some(v => v === "")) {
+    output.textContent = "أدخل معدلات الثلاث ثلاثيات.";
+    return;
+  }
 
-      const annual =
-        (values[0] + 2 * values[1] + 2 * values[2]) / 5;
+  const values = [t1, t2, t3].map(Number);
 
-      output.textContent =
-        "معدّلك السنوي: " + annual.toFixed(2) + " / 20";
-    });
+  if (values.some(v => !Number.isFinite(v) || v < 0 || v > 20)) {
+    output.textContent = "الأعداد يجب أن تكون بين 0 و20.";
+    return;
+  }
 
-  level.addEventListener("change", updateStreams);
-  stream.addEventListener("change", updateSubjects);
+  const annual = (values[0] + 2 * values[1] + 2 * values[2]) / 5;
 
-  updateStreams();
+  output.textContent = `معدّلك السنوي: ${annual.toFixed(2)} / 20`;
+}
 
-})();
+document.getElementById("schoolCalculate")
+  .addEventListener("click", calculateAverage);
+
+document.getElementById("schoolAnnual")
+  .addEventListener("click", calculateAnnual);
+
+level.addEventListener("change", updateStreams);
+stream.addEventListener("change", updateSubjects);
+
+updateStreams();
+
 </script>
 
 <section class="affiliate-section" id="affiliate">
