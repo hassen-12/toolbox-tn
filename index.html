@@ -511,13 +511,11 @@ const examRules = {
 // إعدادات الفروض حسب المستوى والمادة
 
 
-function getRule(name) {
-  const lvl = level.value;
 
+function getRule(name) {
   if (name === "الفلسفة") return "single";
 
   if (
-    lvl === "2" &&
     [
       "العربية",
       "الفرنسية",
@@ -537,6 +535,7 @@ function getRule(name) {
 
   return "normal";
 }
+
 
 function makeInput(label, id, subjectName) {
   const input = document.createElement("input");
