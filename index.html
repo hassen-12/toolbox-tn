@@ -510,32 +510,28 @@ const examRules = {
 
 // إعدادات الفروض حسب المستوى والمادة
 
-
-
 function getRule(name) {
   if (name === "الفلسفة") return "single";
 
-  if (
-    [
-      "العربية",
-      "الفرنسية",
-      "التاريخ",
-      "الجغرافيا",
-      "التربية المدنية",
-      "التفكير الإسلامي",
-      "الإنجليزية"
-    ].includes(name)
-  ) return "oral";
+  if ([
+    "العربية",
+    "الفرنسية",
+    "التاريخ",
+    "الجغرافيا",
+    "التربية المدنية",
+    "التفكير الإسلامي",
+    "الإنجليزية"
+  ].includes(name)) return "oral";
 
-  if (
-    ["الفيزياء", "التكنولوجيا",
-     "الخوارزميات والبرمجة",
-     "أنظمة وتكنولوجيات الإعلامية"].includes(name)
-  ) return "practical";
+  if ([
+    "الفيزياء",
+    "التكنولوجيا",
+    "الخوارزميات والبرمجة",
+    "أنظمة وتكنولوجيات الإعلامية"
+  ].includes(name)) return "practical";
 
   return "normal";
 }
-
 
 function makeInput(label, id, subjectName) {
   const input = document.createElement("input");
